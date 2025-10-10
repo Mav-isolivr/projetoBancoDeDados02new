@@ -4,7 +4,7 @@ const pool = await mysql.createConnection({
   host: 'localhost',
   user: 'root',
   password: 'senai',
-  database: 'apinode'
+  database: 'users_db'
 });
 const app = express();
 app.use(express.json());
@@ -45,6 +45,31 @@ app.post("/usuarios", async (req, res) =>{
     console.log(error);
   }
 })
+
+app.post("/log", async (req, res) =>{
+  try {
+    const {body} = req;
+    const [results] = await pool.query(
+      "INSERT INTO log (categoria, horas_trabalhadas, codeline, correção_bug) VALUES (?, ?, ?, ?)", 
+      [body.categoria, body.horas_trabalhadas, body.codeline, body.correção_bug]
+    );
+    const [logCriado] = await pool.query(
+    ("SELECT * FROM log WHERE id_log=?"),
+    results.insertId
+    )
+    return res.status(201).json(logCriado)
+
+  } catch (error) {
+    console.log(error);
+  }
+})
+
+app.get("/log", async (req, res)=>{
+  const [results] = await pool.query(
+      'SELECT * FROM log'
+    );
+  res.send(results)
+  })
 
 app.delete("/usuarios/:id", async (req, res) =>{
   try {
